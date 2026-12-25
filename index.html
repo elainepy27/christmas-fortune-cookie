@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Fortune Cookie 🎄</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;color:#fff;overflow-x:hidden;
+    background:linear-gradient(180deg,#0b3d2e 0%,#165b3f 55%,#c8102e 140%);text-align:center;padding:20px}
+  h1{font-size:clamp(1.6rem,5vw,2.6rem);margin:0 0 4px;text-shadow:2px 2px 0 #c8102e}
+  .sub{opacity:.9;margin-bottom:18px}
+  .scene{font-size:clamp(2.5rem,9vw,4.5rem);display:flex;gap:14px;justify-content:center;margin-bottom:10px}
+  .scene span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+  .scene span:nth-child(2){animation-delay:.3s}.scene span:nth-child(3){animation-delay:.6s}
+  .scene span:nth-child(4){animation-delay:.9s}.scene span:nth-child(5){animation-delay:1.2s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+  .cookie{font-size:clamp(5rem,20vw,8rem);cursor:pointer;background:none;border:none;
+    animation:wiggle 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));user-select:none}
+  @keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .cookie.crack{animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(15deg)}100%{transform:scale(1)}}
+  .hint{margin:6px 0 14px;font-size:.95rem}
+  .paper{background:#fffbe8;color:#7a1020;border:3px dashed #c8102e;border-radius:14px;
+    max-width:460px;width:100%;padding:20px 22px;font-size:1.2rem;line-height:1.5;min-height:90px;
+    box-shadow:0 8px 18px rgba(0,0,0,.3);opacity:0;transform:translateY(20px) rotate(-2deg);transition:.5s}
+  .paper.show{opacity:1;transform:translateY(0) rotate(0)}
+  .paper small{display:block;margin-top:10px;color:#2a7a4b;font-size:.85rem}
+  button.again{margin-top:16px;padding:10px 22px;border:none;border-radius:999px;background:#ffd23f;
+    color:#7a1020;font-size:1rem;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #c99a00;display:none}
+  footer{margin-top:24px;font-size:.85rem;opacity:.8}
+  .flake{position:fixed;top:-30px;color:#fff;pointer-events:none;animation:fall linear forwards;z-index:0}
+  @keyframes fall{to{transform:translateY(110vh) translateX(40px) rotate(360deg)}}
+  .scene,h1,.sub,.cookie,.hint,.paper,button,footer{position:relative;z-index:1}
+</style>
+</head>
+<body>
+  <h1>🎄 Christmas Fortune Cookie 🎄</h1>
+  <div class="sub">Crack open a cookie for your Christmas blessing!</div>
+  <div class="scene"><span>🎅</span><span>🎄</span><span>⛄</span><span>🦌</span><span>🎁</span></div>
+  <button class="cookie" id="cookie" aria-label="Open fortune cookie">🥠</button>
+  <div class="hint" id="hint">✨ Tap the cookie ✨</div>
+  <div class="paper" id="paper" aria-live="polite"></div>
+  <button class="again" id="again">🎁 Another blessing</button>
+  <footer>Merry Christmas &amp; Happy New Year! ❄️</footer>
+<script>
+const blessings=[
+  ["May your year-end numbers be merry and your Q1 targets bright.","🎅 Santa says"],
+  ["Wishing you deals that close as smoothly as a sleigh landing on a rooftop.","🦌 Rudolph says"],
+  ["May your portfolio grow as tall as the Christmas tree and as steady as a snowman in winter.","🎄 The Tree says"],
+  ["Santa reviewed your annual report: strong performance, and you're on the nice list. Keep it up!","🎅 Santa says"],
+  ["May every meeting be short, every decision be clear, and every inbox be empty.","🧝 Elf says"],
+  ["Wishing you a raise, a rally, and a really long holiday.","🎁 Gift Box says"],
+  ["May your clients be loyal, your partners be generous, and your margins be wide.","🔔 Jingle Bell says"],
+  ["Stay cool under pressure like a snowman, and let your success shine like the star on the tree.","⛄ Snowman says"],
+  ["May your new year bring promising opportunities and low volatility.","🌟 The Star says"],
+  ["Wishing you work-life balance that's as perfect as a gingerbread house.","🍪 Gingerbread says"],
+  ["May your calendar have fewer deadlines and more cocoa breaks.","⛄ Snowman says"],
+  ["The best return this season is time with the people you love. Enjoy the dividends.","🎄 The Tree says"],
+  ["May your leadership light the way like Rudolph's nose on a foggy night.","🦌 Rudolph says"],
+  ["Wishing you a promotion that's even bigger than the biggest present under the tree.","🎁 Gift Box says"],
+  ["May your ideas be bold, your strategy sharp, and your team merry.","🎅 Santa says"],
+  ["Here's to a year of compound growth in wealth, health, and happiness.","🌟 The Star says"],
+  ["May all your invoices be paid on time and all your flights run on schedule.","🧝 Elf says"],
+  ["Rest well this season. Even Santa takes a day off after the big delivery.","🎅 Santa says"],
+  ["May you be blessed with good health, a happy heart, and a peaceful mind.","🎄 The Tree says"],
+  ["May all your wishes come true, big and small.","🌟 The Star says"],
+  ["Wishing you strong health and endless energy for the year ahead.","🎅 Santa says"],
+  ["May every dream you wrote on your wish list find its way to you.","🦌 Rudolph says"],
+  ["May your home be filled with love, laughter, and the smell of fresh cookies.","🍪 Gingerbread says"],
+  ["Wishing you and your family safe days, restful nights, and full tables.","🔔 Jingle Bell says"],
+  ["May your loved ones be close, your worries be far, and your spirits be high.","⛄ Snowman says"],
+  ["May the magic of Christmas follow you into every day of the new year.","✨ The Star says"],
+  ["Wishing you luck in everything you try and joy in everything you do.","🎁 Gift Box says"],
+  ["May your year be full of good news, good food, and good friends.","🧝 Elf says"],
+  ["May you be healthy, happy, and wonderfully loved.","🎅 Santa says"],
+  ["Wishing you a Christmas that feels like a warm hug and a new year that feels like a fresh start.","⛄ Snowman says"]
+];
+const cookie=document.getElementById('cookie'),paper=document.getElementById('paper'),
+      again=document.getElementById('again'),hint=document.getElementById('hint');
+let last=-1;
+function openCookie(){
+  let i;do{i=Math.floor(Math.random()*blessings.length)}while(i===last);last=i;
+  cookie.classList.remove('crack');void cookie.offsetWidth;cookie.classList.add('crack');
+  cookie.textContent='🍪';setTimeout(()=>cookie.textContent='🥠',900);
+  paper.classList.remove('show');
+  setTimeout(()=>{paper.innerHTML=blessings[i][0]+'<small>— '+blessings[i][1]+'</small>';paper.classList.add('show');},250);
+  hint.style.display='none';again.style.display='inline-block';burst();
+}
+cookie.onclick=openCookie;again.onclick=openCookie;
+function flake(e){
+  const f=document.createElement('div');f.className='flake';
+  f.textContent=e||['❄','❅','❆'][Math.floor(Math.random()*3)];
+  f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*20)+'px';
+  f.style.opacity=.5+Math.random()*.5;f.style.animationDuration=(5+Math.random()*6)+'s';
+  document.body.appendChild(f);setTimeout(()=>f.remove(),11000);
+}
+setInterval(flake,250);
+function burst(){for(let i=0;i<18;i++)setTimeout(()=>flake(['🎄','⭐','🎁','❄️','🔔'][i%5]),i*60)}
+</script>
+</body>
+</html>
